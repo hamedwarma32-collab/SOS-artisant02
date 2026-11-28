@@ -9,7 +9,7 @@
     const elements = document.querySelectorAll(
       "main > h1, main > p, main > #bouton, .localisation-client, "
       + ".resultats-recherche, .demande-artisan, .page-interne, "
-      + ".page-specialite, .inscription-page, .assistant-ia"
+      + ".page-specialite, .inscription-page"
     );
     if (elements.length === 0) return;
 

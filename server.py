@@ -8,9 +8,6 @@ import secrets
 import sqlite3
 import time
 import hashlib
-import unicodedata
-import urllib.error
-import urllib.request
 from functools import wraps
 from pathlib import Path
 
@@ -27,45 +24,6 @@ SESSION_DURATION = 12 * 60 * 60
 MAX_PHOTO_LENGTH = 4_200_000
 PHONE_PATTERN = re.compile(r"^\+?[0-9]{8,15}$")
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-EMAIL_TEXT_PATTERN = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
-PHONE_TEXT_PATTERN = re.compile(r"(?<!\w)(?:\+|00)?(?:\d[\s().-]?){8,15}(?!\w)")
-ASSISTANT_SPECIALITIES = {
-    "plomberie": ("plomb", "sanitaire"),
-    "electricite": ("electric",),
-    "climatisation": ("clim",),
-    "maconnerie": ("macon", "maçon"),
-    "menuiserie": ("menuis",),
-    "peinture": ("peint",),
-    "serrurerie": ("serrur",),
-    "mecanique": ("mecan", "automobile", "garage"),
-    "jardinage": ("jardin", "paysag"),
-    "couture": ("coutur", "retouche", "tailleur"),
-    "nettoyage": ("nettoy", "menage", "ménage"),
-    "tous": (),
-}
-ASSISTANT_SYSTEM_PROMPT = """
-Tu es l'assistant de SOS Artisan en Côte d'Ivoire. Réponds en français, avec
-brièveté et sans prétendre être humain. Aide à comprendre une panne ou choisir
-une spécialité. Ne donne pas d'instructions détaillées pour réparer soi-même
-un équipement électrique, du gaz ou une situation dangereuse. En cas de danger
-immédiat (fumée, feu, odeur de gaz, fils électriques dénudés), conseille de
-s'éloigner et de contacter les services d'urgence ou un professionnel.
-N'invente jamais d'artisans, de prix ou de disponibilités. Ne prépare une
-demande que si l'utilisateur le demande explicitement. Ne dis jamais qu'une
-demande a été envoyée : elle ne sera que préremplie, puis confirmée par
-l'utilisateur sur le site.
-
-Retourne uniquement un objet JSON avec ces clés :
-{"reply":"réponse","specialite":null,"ville":null,"quartier":null,
-"probleme":null,"search":false,"draft":false}
-specialite doit être null ou l'une de ces valeurs exactes :
-plomberie, electricite, climatisation, maconnerie, menuiserie, peinture,
-serrurerie, mecanique, jardinage, couture, nettoyage, tous.
-Utilise search=true uniquement si l'utilisateur cherche explicitement un
-artisan. Utilise draft=true uniquement s'il demande explicitement de préparer
-une demande. Pour ces deux actions, renseigne uniquement les informations
-fournies par l'utilisateur; sinon laisse les champs null.
-""".strip()
 
 app = Flask(__name__, static_folder=None)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
@@ -116,15 +74,9 @@ def initialize_database():
                 date_tentative INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_login_attempts_date ON login_attempts(date_tentative);
-            CREATE TABLE IF NOT EXISTS assistant_requests (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                adresse_ip TEXT NOT NULL,
-                date_demande INTEGER NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS idx_assistant_requests_ip_date
-                ON assistant_requests(adresse_ip, date_demande);
             """
         )
+        database.execute("DROP TABLE IF EXISTS assistant_requests")
 
 
 def json_error(message, status):
@@ -133,146 +85,6 @@ def json_error(message, status):
 
 def normaliser_telephone(value):
     return re.sub(r"[^\d+]", "", str(value or ""))
-
-
-def normaliser_texte(value):
-    return "".join(
-        character
-        for character in unicodedata.normalize("NFD", str(value or "")).casefold()
-        if not unicodedata.combining(character)
-    )
-
-
-class OpenAIProviderError(Exception):
-    def __init__(self, message, status=502):
-        super().__init__(message)
-        self.status = status
-
-
-def demander_reponse_assistant(messages, api_key):
-    messages_openai = [{"role": "system", "content": ASSISTANT_SYSTEM_PROMPT}]
-    for message in messages:
-        contenu = EMAIL_TEXT_PATTERN.sub("[e-mail masqué]", message["content"])
-        contenu = PHONE_TEXT_PATTERN.sub("[numéro masqué]", contenu)
-        messages_openai.append({"role": message["role"], "content": contenu})
-
-    payload = {
-        "model": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
-        "messages": messages_openai,
-        "response_format": {"type": "json_object"},
-        "max_completion_tokens": 500,
-    }
-    outbound_request = urllib.request.Request(
-        "https://api.openai.com/v1/chat/completions",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Authorization": "Bearer " + api_key,
-            "Content-Type": "application/json",
-        },
-        method="POST",
-    )
-
-    try:
-        with urllib.request.urlopen(outbound_request, timeout=25) as response:
-            response_data = json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as error:
-        error.close()
-        if error.code == 401:
-            raise OpenAIProviderError(
-                "La clé OpenAI est invalide. Vérifiez OPENAI_API_KEY dans Render.",
-                502,
-            ) from error
-        if error.code == 429:
-            raise OpenAIProviderError(
-                "La limite ou le crédit OpenAI est atteint. Vérifiez votre compte OpenAI.",
-                503,
-            ) from error
-        app.logger.warning("OpenAI a répondu avec le statut HTTP %s.", error.code)
-        raise OpenAIProviderError("Le service OpenAI a refusé la demande.", 502) from error
-    except (urllib.error.URLError, TimeoutError) as error:
-        app.logger.warning("Impossible de joindre OpenAI: %s", error)
-        raise OpenAIProviderError("Impossible de joindre le service OpenAI.", 502) from error
-    except (UnicodeDecodeError, json.JSONDecodeError) as error:
-        app.logger.warning("La réponse OpenAI n'est pas un JSON valide.")
-        raise OpenAIProviderError("Le service OpenAI a renvoyé une réponse invalide.", 502) from error
-
-    if not isinstance(response_data, dict):
-        raise OpenAIProviderError("Le service OpenAI a renvoyé une réponse invalide.", 502)
-    choices = response_data.get("choices")
-    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-        raise OpenAIProviderError("Le service OpenAI n'a renvoyé aucune réponse.", 502)
-    message_data = choices[0].get("message")
-    if not isinstance(message_data, dict):
-        raise OpenAIProviderError("Le service OpenAI a renvoyé une réponse invalide.", 502)
-    content = message_data.get("content")
-    if not isinstance(content, str):
-        raise OpenAIProviderError("Le service OpenAI a renvoyé une réponse invalide.", 502)
-    try:
-        result = json.loads(content)
-    except json.JSONDecodeError as error:
-        raise OpenAIProviderError("Le service OpenAI a renvoyé une réponse invalide.", 502) from error
-    if not isinstance(result, dict) or not isinstance(result.get("reply"), str):
-        raise OpenAIProviderError("Le service OpenAI a renvoyé une réponse invalide.", 502)
-
-    return result
-
-
-def assistant_limiter_depasse(adresse_ip, maintenant):
-    g.database.execute(
-        "DELETE FROM assistant_requests WHERE date_demande <= ?",
-        (maintenant - 86400,),
-    )
-    tentatives = g.database.execute(
-        """
-        SELECT COUNT(*) AS n FROM assistant_requests
-        WHERE adresse_ip = ? AND date_demande > ?
-        """,
-        (adresse_ip, maintenant - 900),
-    ).fetchone()["n"]
-    if tentatives >= 10:
-        return True
-    g.database.execute(
-        "INSERT INTO assistant_requests (adresse_ip, date_demande) VALUES (?, ?)",
-        (adresse_ip, maintenant),
-    )
-    return False
-
-
-def chercher_artisans_assistant(specialite, ville, quartier):
-    rows = g.database.execute(
-        """
-        SELECT id, nom, prenom, telephone, specialite, ville, quartier
-        FROM users
-        WHERE role = 'artisan' AND actif = 1 AND publication_annuaire = 1
-        ORDER BY date_inscription DESC
-        """
-    ).fetchall()
-    mots_cles = ASSISTANT_SPECIALITIES.get(specialite, ())
-    ville_recherchee = normaliser_texte(ville)
-    quartier_recherche = normaliser_texte(quartier)
-    artisans = []
-    for artisan in rows:
-        metier = normaliser_texte(artisan["specialite"])
-        ville_artisan = normaliser_texte(artisan["ville"])
-        quartier_artisan = normaliser_texte(artisan["quartier"])
-        if mots_cles and not any(normaliser_texte(mot) in metier for mot in mots_cles):
-            continue
-        if ville_recherchee and ville_recherchee not in ville_artisan:
-            continue
-        if quartier_recherche and quartier_recherche not in quartier_artisan:
-            continue
-        artisans.append({
-            "id": artisan["id"],
-            "nom": artisan["nom"],
-            "prenom": artisan["prenom"],
-            "telephone": artisan["telephone"],
-            "specialite": artisan["specialite"],
-            "ville": artisan["ville"],
-            "quartier": artisan["quartier"],
-        })
-        if len(artisans) == 5:
-            break
-    return artisans
 
 
 def user_json(user):
@@ -449,81 +261,6 @@ def csrf_token():
     if g.session is not None:
         return jsonify({"csrfToken": g.session["csrf_token"]})
     return create_session()
-
-
-@app.post("/api/assistant")
-@require_csrf
-def assistant():
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return json_error("Le message de l'assistant est invalide.", 400)
-    if data.get("consent") is not True:
-        return json_error("Confirmez l'envoi du message à OpenAI pour continuer.", 400)
-
-    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
-    if not api_key:
-        return json_error("L'assistant IA n'est pas encore configuré sur le serveur.", 503)
-
-    messages = data.get("messages")
-    if not isinstance(messages, list) or not 1 <= len(messages) <= 8:
-        return json_error("La conversation doit contenir entre 1 et 8 messages.", 400)
-
-    messages_valides = []
-    longueur_totale = 0
-    for message in messages:
-        if not isinstance(message, dict) or message.get("role") not in ("user", "assistant"):
-            return json_error("La conversation contient un message invalide.", 400)
-        contenu = message.get("content")
-        if not isinstance(contenu, str) or not contenu.strip() or len(contenu) > 1200:
-            return json_error("Chaque message doit contenir au maximum 1 200 caractères.", 400)
-        longueur_totale += len(contenu)
-        messages_valides.append({"role": message["role"], "content": contenu.strip()})
-    if longueur_totale > 6000 or messages_valides[-1]["role"] != "user":
-        return json_error("La conversation est trop longue ou incomplète.", 400)
-
-    adresse_ip = request.remote_addr or "unknown"
-    if assistant_limiter_depasse(adresse_ip, int(time.time())):
-        return json_error("Trop de demandes à l'assistant. Réessayez dans 15 minutes.", 429)
-
-    try:
-        resultat = demander_reponse_assistant(messages_valides, api_key)
-    except OpenAIProviderError as error:
-        return json_error(str(error), error.status)
-
-    reply = resultat["reply"].strip()
-    if not reply:
-        return json_error("Le service OpenAI a renvoyé une réponse vide.", 502)
-    reply = reply[:1500]
-    specialite = resultat.get("specialite")
-    if not isinstance(specialite, str) or specialite not in ASSISTANT_SPECIALITIES:
-        specialite = None
-    ville = resultat.get("ville")
-    ville = ville.strip()[:120] if isinstance(ville, str) else ""
-    quartier = resultat.get("quartier")
-    quartier = quartier.strip()[:120] if isinstance(quartier, str) else ""
-    probleme = resultat.get("probleme")
-    probleme = probleme.strip()[:500] if isinstance(probleme, str) else ""
-
-    chercher = resultat.get("search") is True and bool(specialite or ville or quartier)
-    artisans = []
-    if chercher:
-        artisans = chercher_artisans_assistant(specialite, ville, quartier)
-
-    brouillon = None
-    if resultat.get("draft") is True and probleme:
-        brouillon = {
-            "probleme": probleme,
-            "specialite": specialite,
-            "ville": ville,
-            "quartier": quartier,
-        }
-
-    return jsonify({
-        "reply": reply,
-        "artisans": artisans,
-        "searched": chercher,
-        "draft": brouillon,
-    })
 
 
 @app.post("/api/register")

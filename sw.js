@@ -1,4 +1,4 @@
-const CACHE_NAME = "sos-artisan-v10";
+const CACHE_NAME = "sos-artisan-v12";
 const URLS_A_METTRE_EN_CACHE = [
   "./",
   "./html/index.html",
@@ -10,7 +10,6 @@ const URLS_A_METTRE_EN_CACHE = [
   "./html/historique.html",
   "./html/messages.html",
   "./html/admin.html",
-  "./html/assistant.html",
   "./style.css",
   "./js/annuaire.js",
   "./js/api.js",
@@ -22,7 +21,6 @@ const URLS_A_METTRE_EN_CACHE = [
   "./js/profil.js",
   "./js/historique.js",
   "./js/messages.js",
-  "./js/assistant.js",
   "./js/app.js",
   "./manifest.json",
   "./assets/fontawesome/css/all.min.css",

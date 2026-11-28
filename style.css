@@ -1106,117 +1106,6 @@ button:focus-visible,
     margin-bottom: 1rem;
 }
 
-.assistant-ia {
-    max-width: 900px;
-    margin: 30px auto;
-    padding: 24px;
-    border: 1px solid #d5e4f2;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.96);
-}
-
-.assistant-ia h1,
-.assistant-ia h2,
-.assistant-ia > p {
-    text-align: center;
-}
-
-.bouton-assistant {
-    background: #168c4a;
-}
-
-.bouton-assistant:hover,
-.bouton-assistant:focus-visible {
-    background: #106b38;
-}
-
-.assistant-confidentialite {
-    color: #5a6470;
-    font-size: 0.92rem;
-}
-
-.conversation-assistant {
-    display: grid;
-    gap: 10px;
-    max-height: 360px;
-    overflow-y: auto;
-    margin: 18px 0;
-}
-
-.conversation-assistant p {
-    max-width: 85%;
-    margin: 0;
-    padding: 12px 14px;
-    border-radius: 12px;
-    overflow-wrap: anywhere;
-}
-
-.message-assistant {
-    justify-self: start;
-    background: #eef4fa;
-}
-
-.message-utilisateur {
-    justify-self: end;
-    background: #e5f4e9;
-}
-
-.assistant-ia form {
-    display: grid;
-    gap: 12px;
-}
-
-.assistant-ia textarea {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 90px;
-    padding: 12px;
-    border: 1px solid #b8c5d1;
-    border-radius: 8px;
-    font: inherit;
-    resize: vertical;
-}
-
-.consentement-assistant {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    font-size: 0.92rem;
-}
-
-.consentement-assistant input {
-    margin-top: 4px;
-}
-
-.assistant-ia button {
-    justify-self: start;
-}
-
-.artisans-assistant {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
-}
-
-.artisans-assistant h3 {
-    grid-column: 1 / -1;
-}
-
-.artisans-assistant .artisan-carte h4 {
-    margin-top: 0;
-}
-
-@media (max-width: 600px) {
-    .assistant-ia {
-        margin: 20px 12px;
-        padding: 18px;
-    }
-
-    .conversation-assistant p {
-        max-width: 95%;
-    }
-}
-
 .scroll-reveal {
     opacity: 0;
     transform: translateY(22px);
@@ -1372,5 +1261,629 @@ footer .footer-icon:nth-child(5) { animation-delay: 0.24s; }
 @media (prefers-reduced-motion: reduce) {
     footer .footer-icon {
         animation-delay: 0s !important;
+    }
+}
+
+/* Professional blue-and-white interface */
+:root {
+    color-scheme: light;
+    --color-ink: #172b4d;
+    --color-muted: #61718a;
+    --color-primary: #175cd3;
+    --color-primary-dark: #1248a8;
+    --color-border: #dce5f0;
+    --color-surface: #ffffff;
+    --color-page: #f3f6fb;
+    --shadow-card: 0 12px 32px rgba(23, 43, 77, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    line-height: 1.55;
+}
+
+body::before {
+    display: none;
+}
+
+#messi {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    min-height: 82px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 0;
+    padding: 12px max(24px, calc((100vw - 1180px) / 2));
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: 0 2px 12px rgba(23, 43, 77, 0.04);
+}
+
+#messi > a,
+#messi .logo-contrainer {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+#messi img {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+#menu {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+    color: var(--color-ink);
+}
+
+.inscription-link {
+    justify-content: center;
+    margin: 0;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: 0.94rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.inscription-link:hover,
+.inscription-link:focus-visible {
+    transform: none;
+    border-color: #d6e4fb;
+    background: #f1f6ff;
+    color: var(--color-primary-dark);
+    box-shadow: none;
+}
+
+.inscription-link::after {
+    display: none;
+}
+
+#rechercheArtisans {
+    flex: 1 1 360px;
+    max-width: 520px;
+    min-width: 180px;
+    border-color: var(--color-border);
+    border-radius: 10px;
+    background: #f8faff;
+}
+
+#rechercheArtisans input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    background: transparent;
+    color: var(--color-ink);
+}
+
+#rechercheArtisans button {
+    min-width: 48px;
+    margin: 0;
+    padding: 10px 14px;
+    background: var(--color-primary);
+}
+
+main h1,
+nav h1 {
+    color: var(--color-ink);
+    font-size: clamp(1.8rem, 3.2vw, 2.65rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.18;
+    text-transform: none;
+}
+
+main p {
+    color: var(--color-muted);
+    font-family: inherit;
+    line-height: 1.65;
+}
+
+.page-accueil > main {
+    max-width: 1180px;
+    margin: 38px auto 28px;
+    padding: clamp(30px, 6vw, 68px) 28px 30px;
+    border: 1px solid #e6edf7;
+    border-radius: 20px;
+    background:
+        radial-gradient(ellipse at 90% 8%, rgba(205, 225, 255, 0.65), transparent 34%),
+        linear-gradient(140deg, #ffffff 40%, #f5f9ff);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+}
+
+.page-accueil > main h1 {
+    max-width: 760px;
+    margin: 0 auto 16px;
+}
+
+.page-accueil > main > p {
+    max-width: 650px;
+    margin: 0 auto 20px;
+    font-size: 1.08rem;
+}
+
+#bouton {
+    gap: 12px;
+    margin: 20px auto 28px;
+    padding: 0;
+}
+
+.bouton-specialites {
+    min-height: 48px;
+    padding: 13px 20px;
+    border: 1px solid var(--color-primary);
+    border-radius: 10px;
+    background: var(--color-primary);
+    box-shadow: none;
+    font-size: 0.98rem;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.bouton-specialites:hover,
+.bouton-specialites:focus-visible {
+    transform: translateY(-1px);
+    border-color: var(--color-primary-dark);
+    background: var(--color-primary-dark);
+    box-shadow: 0 6px 16px rgba(23, 92, 211, 0.18);
+}
+
+.localisation-client {
+    max-width: 740px;
+    margin: 26px auto 0;
+    padding: 20px 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 4px 14px rgba(23, 43, 77, 0.04);
+}
+
+.localisation-client h2,
+.demande-artisan h2,
+.resultats-recherche h2 {
+    margin: 0 0 8px;
+    color: var(--color-ink);
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+}
+
+.localisation-client p {
+    margin: 4px 0 10px;
+}
+
+.localisation-client button {
+    margin: 8px 0;
+}
+
+.lien-carte-localisation,
+.retour-accueil a {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.resultats-recherche,
+.page-interne,
+.page-specialite,
+.inscription-page {
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.resultats-recherche {
+    max-width: 1180px;
+    margin: 28px auto;
+    padding: 28px;
+}
+
+.resultats-recherche > h2,
+.resultats-recherche > p {
+    text-align: left;
+}
+
+.resultats-recherche > p {
+    margin: 0;
+}
+
+body > nav {
+    display: block;
+    margin: 0;
+    background: transparent;
+}
+
+.demande-artisan {
+    max-width: 1180px;
+    margin: 28px auto;
+    padding: 30px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    text-align: left;
+}
+
+.demande-artisan h2 {
+    margin-bottom: 18px;
+}
+
+.form-grid {
+    gap: 14px;
+}
+
+.form-grid input,
+.form-grid select,
+.inscription-grid input,
+.inscription-grid select,
+.formulaire-admin-connexion input,
+.recherche-admin input,
+.actions-utilisateur-admin select,
+.recherche-specialite input,
+.formulaire-message textarea {
+    min-height: 48px;
+    border: 1px solid #d4dfed;
+    border-radius: 9px;
+    background-color: #fbfcfe;
+    color: var(--color-ink);
+    font: inherit;
+}
+
+.form-grid input,
+.form-grid select,
+.recherche-specialite input {
+    padding: 12px 14px;
+}
+
+.form-grid input:focus,
+.form-grid select:focus,
+.inscription-grid input:focus,
+.inscription-grid select:focus,
+.recherche-specialite input:focus,
+.formulaire-message textarea:focus {
+    border-color: #6ea2f5;
+    outline: 3px solid rgba(23, 92, 211, 0.12);
+}
+
+.zone-image {
+    border-color: #a9c5ed;
+    background: #f6f9ff;
+}
+
+.page-interne,
+.page-specialite,
+.inscription-page {
+    margin: 38px auto;
+    padding: clamp(22px, 4vw, 36px);
+}
+
+.page-interne,
+.page-specialite {
+    max-width: 1080px;
+}
+
+.page-interne > h1,
+.page-specialite > h1,
+.inscription-page > h1 {
+    margin: 0 0 12px;
+    text-align: left;
+    color: var(--color-ink);
+}
+
+.page-interne > p,
+.page-specialite > p,
+.inscription-page > p {
+    margin: 0 0 18px;
+    text-align: left;
+    color: var(--color-muted);
+}
+
+.page-interne #bouton {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin: 24px 0 0;
+}
+
+.carte-specialite {
+    min-height: 142px;
+    justify-content: center;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(23, 43, 77, 0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.carte-specialite:hover,
+.carte-specialite:focus-visible {
+    transform: translateY(-2px);
+    border-color: #a9c5ed;
+    box-shadow: 0 10px 22px rgba(23, 43, 77, 0.1);
+}
+
+.carte-specialite i {
+    color: var(--color-primary);
+}
+
+.page-specialite .lien-retour-specialite {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: var(--color-primary);
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.recherche-specialite {
+    gap: 10px;
+}
+
+.recherche-specialite button {
+    margin: 0;
+}
+
+.artisan-carte,
+.demande-historique,
+.utilisateur-admin,
+.connexion-messagerie {
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.artisan-carte {
+    box-shadow: 0 4px 12px rgba(23, 43, 77, 0.04);
+}
+
+.artisan-carte:hover,
+.artisan-carte:focus-within {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(23, 43, 77, 0.1);
+}
+
+.inscription-page {
+    max-width: 800px;
+}
+
+.inscription-page form {
+    margin-top: 24px;
+}
+
+.inscription-grid {
+    gap: 18px;
+}
+
+.inscription-grid label,
+.formulaire-admin-connexion label,
+.recherche-admin {
+    color: var(--color-ink);
+    font-size: 0.94rem;
+    font-weight: 650;
+}
+
+.inscription-grid input,
+.inscription-grid select {
+    padding: 11px 13px;
+}
+
+.consentement {
+    color: var(--color-muted);
+    font-size: 0.92rem;
+}
+
+.info-inscription {
+    color: var(--color-muted);
+}
+
+button {
+    min-height: 46px;
+    margin-top: 14px;
+    padding: 11px 18px;
+    border-radius: 9px;
+    background: var(--color-primary);
+    font: inherit;
+    font-weight: 650;
+    transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+button:hover,
+button:focus-visible {
+    transform: translateY(-1px);
+    background: var(--color-primary-dark);
+    box-shadow: 0 6px 16px rgba(23, 92, 211, 0.18);
+}
+
+.artisan-carte .commander-artisan,
+.artisan-carte .envoyer-message-artisan {
+    border-radius: 8px;
+    background: var(--color-primary);
+}
+
+.artisan-carte .commander-artisan:hover,
+.artisan-carte .envoyer-message-artisan:hover {
+    background: var(--color-primary-dark);
+}
+
+.bulle-message.mon-message {
+    background: #e8f0fe;
+}
+
+.fil-messages {
+    border: 1px solid #e7edf5;
+    border-radius: 12px;
+    background: #f7f9fc;
+}
+
+.admin-resume article {
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: #f7f9fc;
+}
+
+.admin-resume strong {
+    color: var(--color-primary);
+}
+
+.actions-profil {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+#footer {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 24px auto 18px;
+    padding: 10px 20px;
+}
+
+.footer-icon {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #d7e3f4;
+    background: #fff;
+    color: var(--color-primary);
+    font-size: 17px;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.footer-icon:hover,
+.footer-icon:focus-visible {
+    transform: translateY(-2px);
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(23, 92, 211, 0.16);
+}
+
+@media (max-width: 760px) {
+    #messi {
+        min-height: 70px;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        padding: 10px 16px;
+    }
+
+    #messi img {
+        width: 46px;
+        height: 46px;
+    }
+
+    #rechercheArtisans {
+        order: 3;
+        flex: 1 0 100%;
+        max-width: none;
+        margin: 0;
+    }
+
+    #menu {
+        margin-left: auto;
+    }
+
+    .page-accueil > main,
+    .resultats-recherche,
+    .demande-artisan,
+    .page-interne,
+    .page-specialite,
+    .inscription-page {
+        margin: 20px 14px;
+        padding: 22px 18px;
+    }
+
+    .page-accueil > main {
+        padding-top: 36px;
+    }
+
+    .demande-artisan {
+        text-align: left;
+    }
+
+    .page-interne #bouton {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    #menu {
+        gap: 4px;
+    }
+
+    .inscription-link {
+        padding: 8px 10px;
+        font-size: 0.88rem;
+    }
+
+    .page-accueil > main h1 {
+        font-size: 1.9rem;
+    }
+
+    .page-accueil > main > p {
+        font-size: 1rem;
+    }
+
+    #bouton {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .bouton-specialites {
+        width: 100%;
+    }
+
+    .localisation-client {
+        padding: 18px 14px;
+    }
+
+    .page-interne #bouton {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .carte-specialite {
+        min-width: 0;
+        min-height: 120px;
+        padding: 12px 8px;
+        font-size: 0.92rem;
+    }
+
+    #footer {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .footer-icon {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
     }
 }

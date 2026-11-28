@@ -7,6 +7,7 @@
 - Un volume persistant pour `instance/sos-artisan.sqlite3` et les sauvegardes.
 
 Les comptes et profils artisans sont désormais stockés dans SQLite sur le serveur. Les anciens comptes enregistrés uniquement dans le navigateur ne sont pas importés : leurs utilisateurs devront créer un nouveau compte.
+Tous les utilisateurs doivent ouvrir la même adresse hébergée pour partager les comptes. Une copie ouverte directement comme fichier HTML utilise un stockage local à l'appareil et n'est pas visible depuis l'administration serveur. Si l'API est absente ou inaccessible, l'inscription échoue maintenant au lieu d'être enregistrée localement sans avertissement.
 
 ## Installer l'application
 
@@ -37,6 +38,8 @@ gunicorn --workers 2 --bind 127.0.0.1:8000 server:app
 
 Le processus doit pouvoir écrire dans le dossier contenant la base SQLite. Configure-le comme service `systemd` et conserve ce dossier sur un disque persistant.
 
+Sur Render, le système de fichiers du service gratuit est éphémère : la base SQLite peut être perdue lors d'un redémarrage ou d'un nouveau déploiement. Pour conserver les comptes, configure un disque persistant compatible avec ton plan ou utilise une base de données hébergée persistante, puis définis `DATABASE_PATH` en conséquence.
+
 ## Proxy HTTPS
 
 Configure Nginx pour rediriger le trafic HTTPS du domaine vers `http://127.0.0.1:8000`, en transmettant au minimum :
@@ -56,12 +59,6 @@ Active un certificat TLS (par exemple Let's Encrypt) et redirige HTTP vers HTTPS
 Ouvre `https://ton-domaine/html/admin.html`, puis connecte-toi avec le téléphone et le mot de passe fournis lors de `create-admin`. Le panneau permet de rechercher des comptes, changer leur rôle, les désactiver/réactiver et supprimer des comptes. Un administrateur ne peut pas se désactiver lui-même ni supprimer le dernier administrateur actif.
 
 La messagerie, l'historique des demandes et les évaluations de la version existante utilisent encore le stockage local du navigateur ; ils ne sont pas visibles dans ce panneau ni synchronisés entre appareils. Les mots de passe et les profils de compte, eux, sont gérés par le serveur.
-
-## Assistant IA
-
-Dans les paramètres du service Render, ajoute `OPENAI_API_KEY` comme variable secrète avec une clé API OpenAI valide. Ne place jamais cette clé dans le code ou dans le navigateur. Le modèle utilisé par défaut est `gpt-4o-mini`; `OPENAI_MODEL` permet de le remplacer.
-
-L'assistant ne répond qu'après consentement dans l'interface. Les e-mails et numéros de téléphone saisis sont masqués avant transmission à OpenAI. Il peut rechercher des artisans publiés et préremplir une demande, mais ne l'envoie jamais sans action de l'utilisateur. L'utilisation de l'API OpenAI peut être facturée selon le compte configuré.
 
 ## Sauvegarde
 

@@ -11,52 +11,6 @@ const champVille = document.getElementById("ville");
 const champQuartier = document.getElementById("quartier");
 let positionClient = null;
 
-function appliquerBrouillonAssistant() {
-    const cleBrouillon = "sosArtisanAssistantDraft";
-    let contenu;
-    try {
-        contenu = sessionStorage.getItem(cleBrouillon);
-        if (!contenu) return;
-        sessionStorage.removeItem(cleBrouillon);
-    } catch (erreur) {
-        messageDemande.textContent = "Impossible d’ouvrir la demande préparée.";
-        console.error("Échec de lecture du brouillon de l’assistant.", erreur);
-        return;
-    }
-
-    let brouillon;
-    try {
-        brouillon = JSON.parse(contenu);
-    } catch (erreur) {
-        messageDemande.textContent = "Le brouillon préparé par l’assistant est invalide.";
-        console.error("Le brouillon de l’assistant n’est pas un JSON valide.", erreur);
-        return;
-    }
-    if (!brouillon || typeof brouillon !== "object") {
-        messageDemande.textContent = "Le brouillon préparé par l’assistant est invalide.";
-        return;
-    }
-
-    const specialitesPermises = [
-        "automatique", "plomberie", "electricite", "climatisation", "maconnerie",
-        "menuiserie", "peinture", "serrurerie", "mecanique", "jardinage",
-        "couture", "nettoyage", "tous"
-    ];
-    formulaireDemande.elements.probleme.value =
-        typeof brouillon.probleme === "string" ? brouillon.probleme.slice(0, 500) : "";
-    formulaireDemande.elements.specialite.value =
-        specialitesPermises.includes(brouillon.specialite) ? brouillon.specialite : "automatique";
-    formulaireDemande.elements.ville.value =
-        typeof brouillon.ville === "string" ? brouillon.ville.slice(0, 120) : "";
-    formulaireDemande.elements.quartier.value =
-        typeof brouillon.quartier === "string" ? brouillon.quartier.slice(0, 120) : "";
-    messageDemande.textContent =
-        "Demande préremplie par l’assistant. Vérifie les informations avant de l’envoyer.";
-    formulaireDemande.scrollIntoView({ behavior: "smooth", block: "center" });
-}
-
-appliquerBrouillonAssistant();
-
 const motsClesSpecialites = {
     plomberie: ["plomberie", "plombier", "fuite d'eau", "robinet", "canalisation", "tuyau", "wc", "toilette"],
     electricite: ["electricite", "electricien", "prise", "panne electrique", "disjoncteur", "cable"],
