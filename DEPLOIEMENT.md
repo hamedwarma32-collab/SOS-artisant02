@@ -57,6 +57,12 @@ Ouvre `https://ton-domaine/html/admin.html`, puis connecte-toi avec le télépho
 
 La messagerie, l'historique des demandes et les évaluations de la version existante utilisent encore le stockage local du navigateur ; ils ne sont pas visibles dans ce panneau ni synchronisés entre appareils. Les mots de passe et les profils de compte, eux, sont gérés par le serveur.
 
+## Assistant IA
+
+Dans les paramètres du service Render, ajoute `OPENAI_API_KEY` comme variable secrète avec une clé API OpenAI valide. Ne place jamais cette clé dans le code ou dans le navigateur. Le modèle utilisé par défaut est `gpt-4o-mini`; `OPENAI_MODEL` permet de le remplacer.
+
+L'assistant ne répond qu'après consentement dans l'interface. Les e-mails et numéros de téléphone saisis sont masqués avant transmission à OpenAI. Il peut rechercher des artisans publiés et préremplir une demande, mais ne l'envoie jamais sans action de l'utilisateur. L'utilisation de l'API OpenAI peut être facturée selon le compte configuré.
+
 ## Sauvegarde
 
 Sauvegarde régulièrement le fichier SQLite et garde les sauvegardes hors du répertoire servi par l'application. Limite l'accès SSH au VPS et applique les mises à jour de sécurité du système et des dépendances Python.

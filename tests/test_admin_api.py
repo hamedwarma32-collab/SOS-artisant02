@@ -1,7 +1,10 @@
+import json
 import os
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 
 temporary_directory = tempfile.TemporaryDirectory()
 os.environ["DATABASE_PATH"] = str(Path(temporary_directory.name) / "test.sqlite3")
@@ -47,6 +50,145 @@ class AdminApiTests(unittest.TestCase):
         index_page = self.client.get(response.headers["Location"])
         self.assertEqual(index_page.status_code, 200)
         index_page.close()
+
+    def test_assistant_requires_an_openai_api_key(self):
+        with patch.dict(os.environ, {"OPENAI_API_KEY": ""}):
+            response = self.client.post(
+                "/api/assistant",
+                json={
+                    "consent": True,
+                    "messages": [{"role": "user", "content": "Mon robinet fuit."}],
+                },
+                headers=self.csrf_headers(),
+            )
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("pas encore configuré", response.get_json()["error"])
+
+    def test_assistant_requires_consent_before_calling_openai(self):
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}):
+            with patch("server.demander_reponse_assistant") as assistant_mock:
+                response = self.client.post(
+                    "/api/assistant",
+                    json={"messages": [{"role": "user", "content": "Bonjour."}]},
+                    headers=self.csrf_headers(),
+                )
+        self.assertEqual(response.status_code, 400)
+        assistant_mock.assert_not_called()
+
+    def test_assistant_limits_requests_per_ip(self):
+        resultat_ia = {
+            "reply": "Je peux vous aider.",
+            "specialite": None,
+            "ville": None,
+            "quartier": None,
+            "probleme": None,
+            "search": False,
+            "draft": False,
+        }
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}):
+            with patch("server.demander_reponse_assistant", return_value=resultat_ia) as assistant_mock:
+                for _ in range(10):
+                    response = self.client.post(
+                        "/api/assistant",
+                        json={
+                            "consent": True,
+                            "messages": [{"role": "user", "content": "Bonjour."}],
+                        },
+                        headers=self.csrf_headers(),
+                    )
+                    self.assertEqual(response.status_code, 200)
+
+                limited = self.client.post(
+                    "/api/assistant",
+                    json={
+                        "consent": True,
+                        "messages": [{"role": "user", "content": "Bonjour."}],
+                    },
+                    headers=self.csrf_headers(),
+                )
+
+        self.assertEqual(limited.status_code, 429)
+        self.assertEqual(assistant_mock.call_count, 10)
+
+    def test_assistant_searches_published_artisans_and_prepares_a_draft(self):
+        with server.connect_database() as database:
+            database.execute(
+                """
+                INSERT INTO users
+                    (nom, prenom, telephone, email, role, ville, quartier,
+                     specialite, publication_annuaire, mot_de_passe)
+                VALUES (?, ?, ?, ?, 'artisan', ?, ?, ?, 1, ?)
+                """,
+                ("Koné", "Awa", "+2250700000010", "private@example.ci",
+                 "Abidjan", "Cocody", "Plomberie",
+                 generate_password_hash("test-password-long", method="scrypt")),
+            )
+            database.execute(
+                """
+                INSERT INTO users
+                    (nom, prenom, telephone, email, role, ville, quartier,
+                     specialite, publication_annuaire, mot_de_passe)
+                VALUES (?, ?, ?, ?, 'artisan', ?, ?, ?, 0, ?)
+                """,
+                ("Non", "Publié", "+2250700000011", "hidden@example.ci",
+                 "Abidjan", "Cocody", "Plomberie",
+                 generate_password_hash("test-password-long", method="scrypt")),
+            )
+
+        resultat_ia = {
+            "reply": "J'ai trouvé un plombier. La demande est prête à vérifier.",
+            "specialite": "plomberie",
+            "ville": "Abidjan",
+            "quartier": "Cocody",
+            "probleme": "Fuite de robinet",
+            "search": True,
+            "draft": True,
+        }
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}):
+            with patch("server.demander_reponse_assistant", return_value=resultat_ia):
+                response = self.client.post(
+                    "/api/assistant",
+                    json={
+                        "consent": True,
+                        "messages": [{"role": "user", "content": "Trouve un plombier à Cocody."}],
+                    },
+                    headers=self.csrf_headers(),
+                )
+
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertTrue(data["searched"])
+        self.assertEqual(len(data["artisans"]), 1)
+        self.assertEqual(data["artisans"][0]["telephone"], "+2250700000010")
+        self.assertNotIn("email", data["artisans"][0])
+        self.assertEqual(data["draft"]["probleme"], "Fuite de robinet")
+
+    def test_openai_request_masks_contact_details(self):
+        provider_response = {
+            "choices": [{
+                "message": {
+                    "content": json.dumps({"reply": "Je peux vous aider."})
+                }
+            }]
+        }
+        with patch(
+            "server.urllib.request.urlopen",
+            return_value=BytesIO(json.dumps(provider_response).encode("utf-8")),
+        ) as openai_request:
+            server.demander_reponse_assistant(
+                [{
+                    "role": "user",
+                    "content": "Contactez-moi au +225 01 23 45 67 89, test@example.ci.",
+                }],
+                "test-secret",
+            )
+
+        outbound_request = openai_request.call_args.args[0]
+        payload = json.loads(outbound_request.data.decode("utf-8"))
+        contenu_envoye = payload["messages"][-1]["content"]
+        self.assertNotIn("+225 01 23 45 67 89", contenu_envoye)
+        self.assertNotIn("test@example.ci", contenu_envoye)
+        self.assertEqual(outbound_request.get_header("Authorization"), "Bearer test-secret")
 
     def test_admin_can_manage_users_and_cannot_disable_self(self):
         with server.connect_database() as database:

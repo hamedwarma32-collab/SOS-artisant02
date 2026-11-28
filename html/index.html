@@ -51,6 +51,32 @@
         <p>Recherchez par nom, métier, ville ou quartier.</p>
         <div id="listeArtisans"></div>
     </section>
+    <section class="assistant-ia" aria-labelledby="titreAssistant">
+        <h2 id="titreAssistant">Assistant IA SOS Artisan</h2>
+        <p>Décris ton problème pour recevoir un conseil ou trouver un artisan.</p>
+        <p class="assistant-confidentialite">
+            Ton message est transmis à OpenAI. Les numéros de téléphone et e-mails sont masqués.
+            N’indique pas de mot de passe ni d’adresse exacte.
+        </p>
+        <div id="conversationAssistant" class="conversation-assistant" aria-live="polite">
+            <p class="message-assistant">Bonjour ! Quel problème veux-tu résoudre ?</p>
+        </div>
+        <div id="artisansAssistant" class="artisans-assistant" aria-live="polite"></div>
+        <button id="preparerDemandeAssistant" type="button" hidden>
+            Préremplir le formulaire de demande
+        </button>
+        <form id="formulaireAssistant">
+            <label for="messageAssistant">Ton message</label>
+            <textarea id="messageAssistant" maxlength="1200" required
+                      placeholder="Ex. Mon robinet fuit à Abidjan."></textarea>
+            <label class="consentement-assistant">
+                <input id="consentementAssistant" type="checkbox" required>
+                J’accepte que mon message soit envoyé à OpenAI pour obtenir une réponse.
+            </label>
+            <button type="submit">Demander à l’assistant</button>
+            <p id="statutAssistant" role="status" aria-live="polite"></p>
+        </form>
+    </section>
     <nav>
     <section class="demande-artisan">
       <h2>Demandez un artisan maintenant</h2>
@@ -197,5 +223,6 @@
     <script src="../js/api.js"></script>
     <script src="../js/annuaire.js"></script>
     <script src="../js/index.js"></script>
+    <script src="../js/assistant.js"></script>
 </body>
 </html>
