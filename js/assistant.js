@@ -95,13 +95,14 @@
 
     boutonPreparer.addEventListener("click", function () {
         if (!brouillon) return;
-        const formulaireDemande = document.getElementById("formulaireArtisan");
-        formulaireDemande.elements.probleme.value = brouillon.probleme || "";
-        formulaireDemande.elements.specialite.value = brouillon.specialite || "automatique";
-        formulaireDemande.elements.ville.value = brouillon.ville || "";
-        formulaireDemande.elements.quartier.value = brouillon.quartier || "";
-        formulaireDemande.scrollIntoView({ behavior: "smooth", block: "center" });
-        document.getElementById("messageDemande").textContent =
-            "Vérifie les informations préremplies avant d’envoyer ta demande.";
+        try {
+            sessionStorage.setItem("sosArtisanAssistantDraft", JSON.stringify(brouillon));
+        } catch (erreur) {
+            statut.textContent = "Impossible de préparer la demande dans cette session.";
+            console.error("Échec du transfert de la demande préparée.", erreur);
+            return;
+        }
+        const accueil = new URL("index.html#formulaireArtisan", window.location.href);
+        window.location.href = accueil.href;
     });
 })();

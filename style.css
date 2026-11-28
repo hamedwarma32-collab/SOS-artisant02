@@ -1115,9 +1115,19 @@ button:focus-visible,
     background: rgba(255, 255, 255, 0.96);
 }
 
+.assistant-ia h1,
 .assistant-ia h2,
 .assistant-ia > p {
     text-align: center;
+}
+
+.bouton-assistant {
+    background: #168c4a;
+}
+
+.bouton-assistant:hover,
+.bouton-assistant:focus-visible {
+    background: #106b38;
 }
 
 .assistant-confidentialite {

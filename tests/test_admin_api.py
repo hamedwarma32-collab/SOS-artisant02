@@ -51,6 +51,18 @@ class AdminApiTests(unittest.TestCase):
         self.assertEqual(index_page.status_code, 200)
         index_page.close()
 
+    def test_assistant_is_on_its_own_page_with_a_homepage_link(self):
+        home_page = self.client.get("/html/index.html")
+        self.assertIn(b'href="assistant.html"', home_page.data)
+        self.assertNotIn(b'id="formulaireAssistant"', home_page.data)
+        home_page.close()
+
+        assistant_page = self.client.get("/html/assistant.html")
+        self.assertEqual(assistant_page.status_code, 200)
+        self.assertIn(b'id="formulaireAssistant"', assistant_page.data)
+        self.assertIn(b'../js/assistant.js', assistant_page.data)
+        assistant_page.close()
+
     def test_assistant_requires_an_openai_api_key(self):
         with patch.dict(os.environ, {"OPENAI_API_KEY": ""}):
             response = self.client.post(
