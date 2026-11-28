@@ -1216,3 +1216,161 @@ button:focus-visible,
         max-width: 95%;
     }
 }
+
+.scroll-reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.scroll-reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+#bouton .bouton-specialites:nth-child(2) {
+    animation-delay: 0.12s;
+}
+
+.bouton-specialites i {
+    display: inline-block;
+    transition: transform 0.25s ease;
+}
+
+.bouton-specialites:hover i,
+.bouton-specialites:focus-visible i {
+    transform: rotate(-8deg) scale(1.12);
+}
+
+#messi img {
+    transition: transform 0.25s ease;
+}
+
+#messi img:hover {
+    transform: rotate(-4deg) scale(1.05);
+}
+
+#rechercheArtisans {
+    transition: box-shadow 0.2s ease;
+}
+
+#rechercheArtisans:focus-within {
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+}
+
+.footer-icon > * {
+    transition: transform 0.25s ease;
+}
+
+.footer-icon:hover > *,
+.footer-icon:focus-visible > * {
+    transform: rotate(-10deg) scale(1.12);
+}
+
+.artisan-carte {
+    animation: apparitionCarte 0.42s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.artisan-carte:hover,
+.artisan-carte:focus-within {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(16, 48, 80, 0.14);
+}
+
+@keyframes apparitionCarte {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scroll-reveal,
+    .scroll-reveal-visible {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    #bouton .bouton-specialites {
+        animation-delay: 0s !important;
+    }
+}
+
+.inscription-link {
+    position: relative;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+a[href$="connexion.html"][hidden] {
+    display: none;
+}
+
+.inscription-link::after {
+    position: absolute;
+    right: 0;
+    bottom: -4px;
+    left: 0;
+    height: 2px;
+    background: currentColor;
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s ease;
+}
+
+.inscription-link:hover,
+.inscription-link:focus-visible {
+    transform: translateY(-2px);
+}
+
+.inscription-link:hover::after,
+.inscription-link:focus-visible::after {
+    transform: scaleX(1);
+}
+
+.search-button i {
+    transition: transform 0.3s ease;
+}
+
+.search-button:hover i,
+.search-button:focus-visible i {
+    transform: rotate(90deg) scale(1.1);
+}
+
+.carte-specialite img,
+.carte-specialite i {
+    transition: transform 0.25s ease;
+}
+
+.carte-specialite:hover img,
+.carte-specialite:focus-visible img,
+.carte-specialite:hover i,
+.carte-specialite:focus-visible i {
+    transform: rotate(-4deg) scale(1.1);
+}
+
+footer .footer-icon {
+    animation: apparitionPiedPage 0.45s ease both;
+}
+
+footer .footer-icon:nth-child(2) { animation-delay: 0.06s; }
+footer .footer-icon:nth-child(3) { animation-delay: 0.12s; }
+footer .footer-icon:nth-child(4) { animation-delay: 0.18s; }
+footer .footer-icon:nth-child(5) { animation-delay: 0.24s; }
+
+@keyframes apparitionPiedPage {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    footer .footer-icon {
+        animation-delay: 0s !important;
+    }
+}

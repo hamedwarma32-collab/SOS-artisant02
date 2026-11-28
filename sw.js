@@ -1,4 +1,4 @@
-const CACHE_NAME = "sos-artisan-v7";
+const CACHE_NAME = "sos-artisan-v10";
 const URLS_A_METTRE_EN_CACHE = [
   "./",
   "./html/index.html",
